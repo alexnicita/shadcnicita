@@ -1,9 +1,68 @@
-import { ReactNode, useState, useEffect } from "react";
+import { ReactNode, useState, useEffect, useLayoutEffect } from "react";
 import { useTheme } from "../../hooks/useTheme";
 import ThemeIndicator from "./ThemeIndicator";
 import LoadingAnimation from "./LoadingAnimation";
 import CornerInfo from "../CornerInfo";
 import DesktopCornerControls from "./DesktopCornerControls";
+
+function useVisibleViewportCssVars() {
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    let animationFrame = 0;
+
+    const setViewportVars = () => {
+      animationFrame = 0;
+      const viewport = window.visualViewport;
+
+      root.style.setProperty(
+        "--site-visible-viewport-width",
+        `${viewport?.width ?? window.innerWidth}px`,
+      );
+      root.style.setProperty(
+        "--site-visible-viewport-height",
+        `${viewport?.height ?? window.innerHeight}px`,
+      );
+      root.style.setProperty(
+        "--site-visible-viewport-offset-left",
+        `${viewport?.offsetLeft ?? 0}px`,
+      );
+      root.style.setProperty(
+        "--site-visible-viewport-offset-top",
+        `${viewport?.offsetTop ?? 0}px`,
+      );
+    };
+
+    const scheduleViewportVars = () => {
+      if (animationFrame) {
+        window.cancelAnimationFrame(animationFrame);
+      }
+      animationFrame = window.requestAnimationFrame(setViewportVars);
+    };
+
+    setViewportVars();
+
+    window.addEventListener("resize", scheduleViewportVars);
+    window.addEventListener("orientationchange", scheduleViewportVars);
+    window.visualViewport?.addEventListener("resize", scheduleViewportVars);
+    window.visualViewport?.addEventListener("scroll", scheduleViewportVars);
+
+    return () => {
+      if (animationFrame) {
+        window.cancelAnimationFrame(animationFrame);
+      }
+      window.removeEventListener("resize", scheduleViewportVars);
+      window.removeEventListener("orientationchange", scheduleViewportVars);
+      window.visualViewport?.removeEventListener(
+        "resize",
+        scheduleViewportVars,
+      );
+      window.visualViewport?.removeEventListener(
+        "scroll",
+        scheduleViewportVars,
+      );
+    };
+  }, []);
+}
 
 interface BaseLayoutProps {
   children: ReactNode;
@@ -30,6 +89,7 @@ export default function BaseLayout({
 }: BaseLayoutProps) {
   // Ensure theme is applied across all pages
   useTheme();
+  useVisibleViewportCssVars();
 
   const [contentReady, setContentReady] = useState(!showLoading);
 
@@ -43,7 +103,7 @@ export default function BaseLayout({
     <>
       {showLoading && <LoadingAnimation text={loadingText} />}
       <div
-        className={`site-frame-grid min-h-screen bg-background text-foreground transition-colors duration-200 relative flex flex-col ${
+        className={`site-frame-grid bg-background text-foreground transition-colors duration-200 relative flex flex-col ${
           contentReady
             ? enableEntranceAnimation
               ? "animate-fade-in-content"

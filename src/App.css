@@ -121,6 +121,10 @@ a {
     --site-frame-content-inset: calc(
       var(--site-frame-outer-inset) + var(--site-frame-border-width)
     );
+    --site-visible-viewport-width: 100vw;
+    --site-visible-viewport-height: 100dvh;
+    --site-visible-viewport-offset-left: 0px;
+    --site-visible-viewport-offset-top: 0px;
     --bg-grid-line: 240 10% 3.9%;
     --bg-grid-opacity: 0.03;
   }
@@ -279,17 +283,18 @@ a {
 
   .site-frame-grid {
     position: relative;
+    min-height: var(--site-visible-viewport-height);
     overflow: hidden;
   }
 
   .site-static-screen {
-    height: 100dvh;
+    height: var(--site-visible-viewport-height);
     overflow: hidden;
     overscroll-behavior: none;
   }
 
   .site-contained-scroll {
-    height: 100dvh;
+    height: var(--site-visible-viewport-height);
     overflow-y: auto;
     overscroll-behavior: none;
     -webkit-overflow-scrolling: touch;
@@ -298,7 +303,22 @@ a {
   .site-frame-grid::after {
     content: "";
     position: fixed;
-    inset: var(--site-frame-content-inset);
+    top: calc(
+      var(--site-visible-viewport-offset-top) +
+        var(--site-frame-content-inset)
+    );
+    left: calc(
+      var(--site-visible-viewport-offset-left) +
+        var(--site-frame-content-inset)
+    );
+    width: calc(
+      var(--site-visible-viewport-width) - var(--site-frame-content-inset) -
+        var(--site-frame-content-inset)
+    );
+    height: calc(
+      var(--site-visible-viewport-height) - var(--site-frame-content-inset) -
+        var(--site-frame-content-inset)
+    );
     pointer-events: none;
     background-image:
       linear-gradient(hsl(var(--bg-grid-line)) 1px, transparent 1px),
@@ -311,7 +331,21 @@ a {
   body::before {
     content: "";
     position: fixed;
-    inset: var(--site-frame-outer-inset);
+    top: calc(
+      var(--site-visible-viewport-offset-top) + var(--site-frame-outer-inset)
+    );
+    left: calc(
+      var(--site-visible-viewport-offset-left) + var(--site-frame-outer-inset)
+    );
+    box-sizing: border-box;
+    width: calc(
+      var(--site-visible-viewport-width) - var(--site-frame-outer-inset) -
+        var(--site-frame-outer-inset)
+    );
+    height: calc(
+      var(--site-visible-viewport-height) - var(--site-frame-outer-inset) -
+        var(--site-frame-outer-inset)
+    );
     border: var(--site-frame-border-width) solid
       hsl(var(--frame-border-color));
     box-shadow: 0 0 0 9999px hsl(var(--primary));
