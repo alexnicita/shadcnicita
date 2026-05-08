@@ -39,6 +39,12 @@ export default function BlogPostNavigation({
           <span>← PREV</span>
         </Link>
         <Link
+          to="/"
+          className="group flex text-center text-sm font-medium uppercase tracking-[0.08em] text-muted-foreground transition-colors hover:text-foreground md:text-base"
+        >
+          <span>HOME</span>
+        </Link>
+        <Link
           to={`/blog/${nextPost.slug}`}
           className="group flex text-right text-sm font-medium uppercase tracking-[0.08em] text-muted-foreground transition-colors hover:text-foreground md:text-base"
         >
