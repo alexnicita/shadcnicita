@@ -116,6 +116,11 @@ a {
     --card-foreground: 240 10% 3.9%;
     --frame-color: 222 18% 12%;
     --frame-border-color: 220 14% 28%;
+    --site-frame-outer-inset: 3px;
+    --site-frame-border-width: 2px;
+    --site-frame-content-inset: calc(
+      var(--site-frame-outer-inset) + var(--site-frame-border-width)
+    );
     --bg-grid-line: 240 10% 3.9%;
     --bg-grid-opacity: 0.03;
   }
@@ -293,7 +298,7 @@ a {
   .site-frame-grid::after {
     content: "";
     position: fixed;
-    inset: 5px;
+    inset: var(--site-frame-content-inset);
     pointer-events: none;
     background-image:
       linear-gradient(hsl(var(--bg-grid-line)) 1px, transparent 1px),
@@ -306,11 +311,34 @@ a {
   body::before {
     content: "";
     position: fixed;
-    inset: 3px;
-    border: 2px solid hsl(var(--frame-border-color));
+    inset: var(--site-frame-outer-inset);
+    border: var(--site-frame-border-width) solid
+      hsl(var(--frame-border-color));
     box-shadow: 0 0 0 9999px hsl(var(--primary));
     pointer-events: none;
     z-index: 9999;
+  }
+}
+
+.site-frame-clipped-scroll {
+  clip-path: inset(var(--site-frame-content-inset));
+  overflow-x: hidden;
+}
+
+.site-blog-post-scroll,
+.site-blog-index-scroll {
+  padding-bottom: calc(
+    2rem + var(--site-frame-content-inset) + env(safe-area-inset-bottom, 0px)
+  );
+}
+
+@media (min-width: 768px) {
+  .site-blog-post-scroll {
+    padding-bottom: 2rem;
+  }
+
+  .site-blog-index-scroll {
+    padding-bottom: 4rem;
   }
 }
 

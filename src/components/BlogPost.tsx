@@ -162,7 +162,7 @@ export default function BlogPost() {
   if (error || !post) {
     return (
       <BaseLayout
-        className="site-contained-scroll p-8 md:px-16 md:pt-16 md:pb-8"
+        className="site-contained-scroll site-frame-clipped-scroll site-blog-post-scroll p-8 md:px-16 md:pt-16 md:pb-8"
         stickyMobileFooter
         showUIElements={false}
       >
@@ -178,7 +178,7 @@ export default function BlogPost() {
 
   return (
     <BaseLayout
-      className="site-contained-scroll p-8 md:px-16 md:pt-16 md:pb-8"
+      className="site-contained-scroll site-frame-clipped-scroll site-blog-post-scroll p-8 md:px-16 md:pt-16 md:pb-8"
       stickyMobileFooter
       showUIElements={false}
     >

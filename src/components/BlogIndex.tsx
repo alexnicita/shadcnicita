@@ -106,7 +106,7 @@ export default function BlogIndex() {
   }, [sortedPosts]);
 
   return (
-    <BaseLayout className="site-contained-scroll p-8 md:p-16">
+    <BaseLayout className="site-contained-scroll site-frame-clipped-scroll site-blog-index-scroll p-8 md:p-16">
       <div className="max-w-2xl mx-auto">
         <div className="space-y-8">
           {sortedPosts.map((post) => (
