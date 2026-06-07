@@ -5,7 +5,7 @@ description: "Description"
 
 Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Φιλοσοφία τῆς τέχνης καὶ τῶν πραγμάτων ἐστίν.
 
-![The World](/world.svg)
+![The World](./world.svg "A local SVG stored beside the draft post.")
 
 ## Ξενοφάνης Κολοφώνιος ⚡ Veritas
 

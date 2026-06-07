@@ -11,12 +11,41 @@ interface PostData {
   date: string;
   description: string;
   content: string;
+  assetBasePath: string;
 }
 
 interface PostMetadata {
   title?: string;
   date?: string;
   description?: string;
+}
+
+const publishedBlogImages = import.meta.glob(
+  "../blog/published/**/*.{avif,gif,jpeg,jpg,png,svg,webp}",
+  { eager: true, query: "?url", import: "default" },
+) as Record<string, string>;
+
+const draftBlogImages = import.meta.env.DEV
+  ? (import.meta.glob(
+      "../blog/drafts/**/*.{avif,gif,jpeg,jpg,png,svg,webp}",
+      { eager: true, query: "?url", import: "default" },
+    ) as Record<string, string>)
+  : {};
+
+const blogImages = {
+  ...publishedBlogImages,
+  ...draftBlogImages,
+};
+
+function isAbsoluteImageSrc(src: string): boolean {
+  return /^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(src);
+}
+
+function resolveBlogImageSrc(assetBasePath: string, src: string): string {
+  if (isAbsoluteImageSrc(src)) return src;
+
+  const normalizedSrc = src.replace(/^\.\//, "");
+  return blogImages[`${assetBasePath}/${normalizedSrc}`] ?? src;
 }
 
 function parseMarkdown(text: string): PostData {
@@ -29,6 +58,7 @@ function parseMarkdown(text: string): PostData {
       date: "",
       description: "",
       content: text,
+      assetBasePath: "",
     };
   }
 
@@ -52,6 +82,7 @@ function parseMarkdown(text: string): PostData {
     date: metadata.date || "",
     description: metadata.description || "",
     content: content.trim(),
+    assetBasePath: "",
   };
 }
 
@@ -122,12 +153,12 @@ export default function BlogPost() {
           return;
         }
 
+        const folder =
+          blogPostData.status === "published" ? "published" : "drafts";
+
         // Mobile-compatible markdown loading
         let markdownText = "";
         try {
-          const folder =
-            blogPostData.status === "published" ? "published" : "drafts";
-
           // SECURITY: Additional check - only load drafts in development
           if (folder === "drafts" && import.meta.env.MODE === "production") {
             throw new Error("Draft access blocked in production");
@@ -140,6 +171,7 @@ export default function BlogPost() {
           markdownText = `# ${blogPostData.title}\n\n${blogPostData.description}`;
         }
         const parsedData = parseMarkdown(markdownText);
+        const assetBasePath = `../blog/${folder}/${slug}`;
 
         // Use the title and date from blogPosts array, content from markdown
         const postData: PostData = {
@@ -147,6 +179,7 @@ export default function BlogPost() {
           date: blogPostData.date || "",
           description: blogPostData.description,
           content: parsedData.content,
+          assetBasePath,
         };
 
         setPost(postData);
@@ -199,7 +232,12 @@ export default function BlogPost() {
             )}
           </header>
 
-          <MarkdownRenderer content={post.content} />
+          <MarkdownRenderer
+            content={post.content}
+            resolveImageSrc={(src) =>
+              resolveBlogImageSrc(post.assetBasePath, src)
+            }
+          />
           {slug && <BlogPostNavigation currentSlug={slug} />}
         </article>
       </div>

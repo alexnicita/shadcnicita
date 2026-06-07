@@ -38,6 +38,19 @@ src/blog/
 2. Add `index.md` with frontmatter
 3. Add entry to `draftPosts` array in `src/data/blogPosts.ts`
 
+### Adding Images and Captions
+
+Store post-specific images beside the post's `index.md`, then reference them with a relative path:
+
+```md
+![Accessible image description](./image-name.jpg "Caption shown under the image")
+```
+
+- The image alt text stays inside the square brackets.
+- The optional quoted title becomes the visible caption.
+- Leave the quoted title off when the image should not have a caption.
+- Root-relative paths such as `/og-image.svg` still load from `public/`, and full `https://` image URLs still work.
+
 ### Publishing a Draft
 
 1. Move folder from `drafts/` to `published/`

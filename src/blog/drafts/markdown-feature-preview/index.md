@@ -19,4 +19,10 @@ Regular paragraphs continue underneath the quote without any special wrapper or 
 
 Inline links still render as normal text links, such as [the home page](/), so a link only becomes a preview when it stands alone in its own paragraph.
 
+## Images
+
+![Captioned figure preview](./captioned-figure.svg "A post-local image referenced with `./captioned-figure.svg`, rendered with this caption from the markdown title text.")
+
+Keep image files next to the post's `index.md` and reference them with a relative path. Omit the quoted title when an image should not display a caption.
+
 [^notes]: Footnotes use the standard `[^label]` marker and definition syntax, with an automatic return link.
